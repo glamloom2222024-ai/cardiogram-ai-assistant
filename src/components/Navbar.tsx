@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Globe } from "lucide-react";
 
 export function Navbar() {
-  const { lang, setLang, t } = useLanguage();
+  const { lang, setLang } = useLanguage();
 
   return (
     <header className="h-14 flex items-center justify-between border-b border-border/50 px-4 glass-card rounded-none border-x-0 border-t-0">
@@ -20,12 +20,6 @@ export function Navbar() {
         >
           <Globe className="h-4 w-4" />
           {lang === "en" ? "हिंदी" : "EN"}
-        </Button>
-        <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
-          {t("login")}
-        </Button>
-        <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-          {t("signup")}
         </Button>
       </div>
     </header>
