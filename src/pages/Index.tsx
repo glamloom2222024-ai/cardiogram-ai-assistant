@@ -1,14 +1,16 @@
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useEcgResult } from "@/contexts/EcgResultContext";
 import { Activity, BarChart3, Users, FileHeart } from "lucide-react";
 
 const Index = () => {
   const { t } = useLanguage();
+  const { scanCount } = useEcgResult();
 
   const stats = [
-    { label: t("totalScans"), value: "1,284", icon: FileHeart, color: "text-primary" },
-    { label: t("accuracy"), value: "97.3%", icon: BarChart3, color: "text-success" },
-    { label: t("activePatients"), value: "342", icon: Users, color: "text-warning" },
-    { label: t("recentAnalysis"), value: "28", icon: Activity, color: "text-destructive" },
+    { label: t("totalScans"), value: String(scanCount), icon: FileHeart, color: "text-primary" },
+    { label: t("accuracy"), value: scanCount > 0 ? "97.3%" : "—", icon: BarChart3, color: "text-success" },
+    { label: t("activePatients"), value: "0", icon: Users, color: "text-warning" },
+    { label: t("recentAnalysis"), value: String(scanCount), icon: Activity, color: "text-destructive" },
   ];
 
   return (
@@ -32,25 +34,11 @@ const Index = () => {
 
       <div className="glass-card p-6">
         <h2 className="text-lg font-semibold text-foreground mb-4">{t("recentAnalysis")}</h2>
-        <div className="space-y-3">
-          {[
-            { id: "ECG-001", result: "Normal", confidence: 96, color: "bg-success" },
-            { id: "ECG-002", result: "MI", confidence: 89, color: "bg-destructive" },
-            { id: "ECG-003", result: "HB", confidence: 82, color: "bg-warning" },
-            { id: "ECG-004", result: "PMI", confidence: 91, color: "bg-destructive" },
-          ].map((item) => (
-            <div key={item.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors">
-              <div className="flex items-center gap-3">
-                <div className={`w-2 h-2 rounded-full ${item.color}`} />
-                <span className="text-sm font-medium text-foreground">{item.id}</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-sm font-medium text-foreground">{item.result}</span>
-                <span className="text-sm text-muted-foreground">{item.confidence}%</span>
-              </div>
-            </div>
-          ))}
-        </div>
+        {scanCount === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("pendingAnalysis")}</p>
+        ) : (
+          <p className="text-sm text-muted-foreground">Scans completed: {scanCount}</p>
+        )}
       </div>
     </div>
   );
