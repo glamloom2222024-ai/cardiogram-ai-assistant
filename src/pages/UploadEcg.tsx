@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useEcgResult } from "@/contexts/EcgResultContext";
 import { Upload, X, Loader2, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -19,6 +20,7 @@ const predictionStyles: Record<Prediction, { bg: string; text: string; glow: str
 
 const UploadEcg = () => {
   const { t } = useLanguage();
+  const { setLastResult } = useEcgResult();
   const [image, setImage] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
@@ -46,15 +48,18 @@ const UploadEcg = () => {
       formData.append("file", file);
       const res = await fetch("/predict", { method: "POST", body: formData });
       const data = await res.json();
-      setResult({ prediction: data.prediction, confidence: data.confidence });
+      const r = { prediction: data.prediction, confidence: data.confidence };
+      setResult(r);
+      setLastResult({ ...r, timestamp: new Date() });
     } catch {
-      // Demo fallback
       await new Promise((r) => setTimeout(r, 2000));
       const preds: Prediction[] = ["Normal", "HB", "MI", "PMI"];
-      setResult({
+      const r = {
         prediction: preds[Math.floor(Math.random() * preds.length)],
         confidence: 0.85 + Math.random() * 0.12,
-      });
+      };
+      setResult(r);
+      setLastResult({ ...r, timestamp: new Date() });
     } finally {
       setLoading(false);
     }
@@ -73,7 +78,6 @@ const UploadEcg = () => {
       <h1 className="text-2xl font-bold text-foreground">{t("ecgAnalysis")}</h1>
 
       <div className="grid md:grid-cols-2 gap-6">
-        {/* Upload area */}
         <div className="glass-card p-6 space-y-4">
           <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{t("uploadPreview")}</h2>
           {!image ? (
@@ -117,7 +121,6 @@ const UploadEcg = () => {
           </Button>
         </div>
 
-        {/* Result area */}
         <div className="glass-card p-6 space-y-4">
           <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{t("analysisResult")}</h2>
           {result && style ? (

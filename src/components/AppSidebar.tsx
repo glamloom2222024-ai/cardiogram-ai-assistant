@@ -31,7 +31,7 @@ export function AppSidebar() {
         <div className="px-4 pb-6 flex items-center gap-2">
           <Activity className="h-7 w-7 text-primary" />
           {!collapsed && (
-            <span className="text-lg font-bold text-foreground">CardioAI</span>
+            <span className="text-lg font-bold text-foreground">Kario AI</span>
           )}
         </div>
         <SidebarGroup>
